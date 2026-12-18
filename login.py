@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import hashlib
@@ -100,12 +99,6 @@ def authentication_page():
 
     if "auth_choice" not in st.session_state:
         st.session_state.auth_choice = "Register"
-    
-    if "auth_choice_radio" not in st.session_state:
-        st.session_state.auth_choice_radio = st.session_state.auth_choice
-    
-    if st.session_state.pop("switch_to_login", False):
-        st.session_state.auth_choice_radio = "Login"
 
     # Already logged in
     if st.session_state.logged_in:
@@ -132,13 +125,18 @@ def authentication_page():
 
     st.write("")
 
-    # Register first, Login second
+    # Radio has NO key, so we never modify a widget's value.
+    # The selected option is controlled using "index" instead.
+    options = ["Register", "Login"]
+
     choice = st.radio(
         "Select an option",
-        ["Register", "Login"],
-        horizontal=True,
-        key="auth_choice_radio"
+        options,
+        index=options.index(st.session_state.auth_choice),
+        horizontal=True
     )
+
+    st.session_state.auth_choice = choice
 
     # ---------------- REGISTER PAGE ----------------
 
@@ -148,18 +146,20 @@ def authentication_page():
 
         with st.form("registration_form"):
 
-            name = st.text_input("Full Name")
+            name = st.text_input("Full Name", key="reg_name")
 
-            email = st.text_input("Email Address")
+            email = st.text_input("Email Address", key="reg_email")
 
             password = st.text_input(
                 "Password",
-                type="password"
+                type="password",
+                key="reg_password"
             )
 
             confirm = st.text_input(
                 "Confirm Password",
-                type="password"
+                type="password",
+                key="reg_confirm"
             )
 
             submitted = st.form_submit_button(
@@ -201,10 +201,11 @@ def authentication_page():
 
                 if success:
 
-                    st.success(message)
+                    # Save message to show on the Login page
+                    st.session_state.reg_message = message
 
-                    # Automatically switch to Login
-                    st.session_state.switch_to_login = True
+                    # Switch to Login automatically
+                    st.session_state.auth_choice = "Login"
 
                     st.rerun()
 
@@ -218,13 +219,21 @@ def authentication_page():
 
         st.subheader("Login to Your Account")
 
+        # Show registration success message once
+        if "reg_message" in st.session_state:
+            st.success(
+                st.session_state.pop("reg_message")
+                + " Please login."
+            )
+
         with st.form("login_form"):
 
-            email = st.text_input("Email Address")
+            email = st.text_input("Email Address", key="login_email")
 
             password = st.text_input(
                 "Password",
-                type="password"
+                type="password",
+                key="login_password"
             )
 
             submitted = st.form_submit_button(
