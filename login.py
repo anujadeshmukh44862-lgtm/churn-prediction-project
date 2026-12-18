@@ -100,6 +100,12 @@ def authentication_page():
 
     if "auth_choice" not in st.session_state:
         st.session_state.auth_choice = "Register"
+    
+    if "auth_choice_radio" not in st.session_state:
+        st.session_state.auth_choice_radio = st.session_state.auth_choice
+    
+    if st.session_state.pop("switch_to_login", False):
+        st.session_state.auth_choice_radio = "Login"
 
     # Already logged in
     if st.session_state.logged_in:
@@ -131,7 +137,7 @@ def authentication_page():
         "Select an option",
         ["Register", "Login"],
         horizontal=True,
-        key="auth_choice"
+        key="auth_choice_radio"
     )
 
     # ---------------- REGISTER PAGE ----------------
@@ -198,7 +204,7 @@ def authentication_page():
                     st.success(message)
 
                     # Automatically switch to Login
-                    st.session_state.auth_choice = "Login"
+                    st.session_state.switch_to_login = True
 
                     st.rerun()
 
